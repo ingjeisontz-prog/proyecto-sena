@@ -82,6 +82,9 @@ app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/categorias', require('./routes/categoriasRoutes'));
 app.use('/api/productos', require('./routes/productosRoutes'));
 app.use('/api/usuarios', require('./routes/usuariosRoutes'));
+app.use('/api/clientes', require('./routes/clientesRoutes'));
+app.use('/api/servicios', require('./routes/serviciosRoutes'));
+app.use('/api/asesorias', require('./routes/asesoriasRoutes'));
 
 // ============================================
 // MANEJO DE ERRORES

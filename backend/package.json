@@ -7,6 +7,10 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "clean-seed": "node scripts/clean-and-seed.js",
+    "db:schema": "node scripts/apply-sql.js ../database/schema.sql",
+    "db:seed": "node scripts/apply-sql.js ../database/seeds.sql",
+    "db:setup": "npm run db:schema && npm run db:seed",
+    "db:init-local": "node scripts/create-db-and-setup.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [

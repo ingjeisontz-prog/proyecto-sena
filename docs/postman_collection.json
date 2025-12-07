@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Tecnología MJ API",
+    "_postman_id": "b3a7c1f0-0000-0000-0000-tecnologia-mj",
+    "description": "Colección de requests para probar la API del Sistema de Gestión Tecnología MJ.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"jeison@tecnologia.com\",\n  \"password\": \"admin123\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  const token = json?.data?.token || json?.token || json?.accessToken;",
+                  "  if (token) { pm.collectionVariables.set('token', token); pm.environment.set('token', token); }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Perfil",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/auth/profile", "host": ["{{base_url}}"], "path": ["auth", "profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categorías",
+      "item": [
+        { "name": "Listar categorías", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/categorias", "host": ["{{base_url}}"], "path": ["categorias"] } } },
+        { "name": "Obtener categoría por ID", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/categorias/1", "host": ["{{base_url}}"], "path": ["categorias","1"] } } },
+        { "name": "Crear categoría (Admin)", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/categorias", "host": ["{{base_url}}"], "path": ["categorias"] }, "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Accesorios\",\n  \"descripcion\": \"Categoría de accesorios tecnológicos\"\n}" } } },
+        { "name": "Editar categoría (Admin)", "request": { "method": "PUT", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/categorias/1", "host": ["{{base_url}}"], "path": ["categorias","1"] }, "body": { "mode": "raw", "raw": "{\n  \"descripcion\": \"Accesorios y periféricos\"\n}" } } },
+        { "name": "Eliminar categoría (Admin)", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/categorias/1", "host": ["{{base_url}}"], "path": ["categorias","1"] } } },
+        { "name": "Toggle categoría (Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/categorias/1/toggle", "host": ["{{base_url}}"], "path": ["categorias","1","toggle"] } } },
+        { "name": "Estadísticas", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/categorias/stats", "host": ["{{base_url}}"], "path": ["categorias","stats"] } } }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        { "name": "Listar productos", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/productos", "host": ["{{base_url}}"], "path": ["productos"] } } },
+        { "name": "Buscar productos", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/productos/search?query=mouse", "host": ["{{base_url}}"], "path": ["productos","search"], "query": [ { "key": "query", "value": "mouse" } ] } } },
+        { "name": "Obtener producto por ID", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/productos/1", "host": ["{{base_url}}"], "path": ["productos","1"] } } },
+        { "name": "Crear producto (Admin)", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/productos", "host": ["{{base_url}}"], "path": ["productos"] }, "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Mouse Gamer\",\n  \"sku\": \"MOU-001\",\n  \"categoria_id\": 1,\n  \"precio\": 59.99,\n  \"stock\": 20\n}" } } },
+        { "name": "Editar producto (Admin)", "request": { "method": "PUT", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/productos/1", "host": ["{{base_url}}"], "path": ["productos","1"] }, "body": { "mode": "raw", "raw": "{\n  \"precio\": 49.99\n}" } } },
+        { "name": "Eliminar producto (Admin)", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/productos/1", "host": ["{{base_url}}"], "path": ["productos","1"] } } },
+        { "name": "Toggle producto (Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/productos/1/toggle", "host": ["{{base_url}}"], "path": ["productos","1","toggle"] } } },
+        { "name": "Actualizar stock (Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/productos/1/stock", "host": ["{{base_url}}"], "path": ["productos","1","stock"] }, "body": { "mode": "raw", "raw": "{\n  \"stock\": 50\n}" } } }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        { "name": "Listar clientes", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/clientes", "host": ["{{base_url}}"], "path": ["clientes"] } } },
+        { "name": "Obtener cliente por ID", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/clientes/1", "host": ["{{base_url}}"], "path": ["clientes","1"] } } },
+        { "name": "Crear cliente (Vendedor/Admin)", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/clientes", "host": ["{{base_url}}"], "path": ["clientes"] }, "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@example.com\",\n  \"telefono\": \"3001234567\"\n}" } } },
+        { "name": "Editar cliente (Vendedor/Admin)", "request": { "method": "PUT", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/clientes/1", "host": ["{{base_url}}"], "path": ["clientes","1"] }, "body": { "mode": "raw", "raw": "{\n  \"telefono\": \"3009876543\"\n}" } } },
+        { "name": "Eliminar cliente (Admin)", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/clientes/1?permanent=true", "host": ["{{base_url}}"], "path": ["clientes","1"], "query": [ { "key": "permanent", "value": "true" } ] } } },
+        { "name": "Toggle cliente (Vendedor/Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/clientes/1/toggle", "host": ["{{base_url}}"], "path": ["clientes","1","toggle"] } } }
+      ]
+    },
+    {
+      "name": "Servicios",
+      "item": [
+        { "name": "Listar servicios", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/servicios", "host": ["{{base_url}}"], "path": ["servicios"] } } },
+        { "name": "Obtener servicio por ID", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/servicios/1", "host": ["{{base_url}}"], "path": ["servicios","1"] } } },
+        { "name": "Crear servicio (Vendedor/Admin)", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/servicios", "host": ["{{base_url}}"], "path": ["servicios"] }, "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Reparación Laptop\",\n  \"descripcion\": \"Diagnóstico y reparación de hardware\",\n  \"precio\": 120.00\n}" } } },
+        { "name": "Editar servicio (Vendedor/Admin)", "request": { "method": "PUT", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/servicios/1", "host": ["{{base_url}}"], "path": ["servicios","1"] }, "body": { "mode": "raw", "raw": "{\n  \"precio\": 99.99\n}" } } },
+        { "name": "Eliminar servicio (Admin)", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/servicios/1?permanent=true", "host": ["{{base_url}}"], "path": ["servicios","1"], "query": [ { "key": "permanent", "value": "true" } ] } } },
+        { "name": "Toggle servicio (Vendedor/Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/servicios/1/toggle", "host": ["{{base_url}}"], "path": ["servicios","1","toggle"] } } }
+      ]
+    },
+    {
+      "name": "Asesorías",
+      "item": [
+        { "name": "Listar asesorías (con filtros)", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/asesorias?cliente_id=1&usuario_id=2&servicio_id=3&estado=pendiente", "host": ["{{base_url}}"], "path": ["asesorias"], "query": [ { "key": "cliente_id", "value": "1" }, { "key": "usuario_id", "value": "2" }, { "key": "servicio_id", "value": "3" }, { "key": "estado", "value": "pendiente" } ] } } },
+        { "name": "Obtener asesoría por ID", "request": { "method": "GET", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/asesorias/1", "host": ["{{base_url}}"], "path": ["asesorias","1"] } } },
+        { "name": "Crear asesoría (Vendedor/Admin)", "request": { "method": "POST", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/asesorias", "host": ["{{base_url}}"], "path": ["asesorias"] }, "body": { "mode": "raw", "raw": "{\n  \"titulo\": \"Consultoría técnica\",\n  \"descripcion\": \"Revisión de red doméstica\",\n  \"fecha\": \"2025-12-01\",\n  \"estado\": \"pendiente\",\n  \"cliente_id\": 1,\n  \"usuario_id\": 2,\n  \"servicio_id\": 1\n}" } } },
+        { "name": "Editar asesoría (Vendedor/Admin)", "request": { "method": "PUT", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" } ], "url": { "raw": "{{base_url}}/asesorias/1", "host": ["{{base_url}}"], "path": ["asesorias","1"] }, "body": { "mode": "raw", "raw": "{\n  \"estado\": \"completada\"\n}" } } },
+        { "name": "Eliminar asesoría (Admin)", "request": { "method": "DELETE", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/asesorias/1?permanent=true", "host": ["{{base_url}}"], "path": ["asesorias","1"], "query": [ { "key": "permanent", "value": "true" } ] } } },
+        { "name": "Toggle asesoría (Vendedor/Admin)", "request": { "method": "PATCH", "header": [ { "key": "Authorization", "value": "Bearer {{token}}" } ], "url": { "raw": "{{base_url}}/asesorias/1/toggle", "host": ["{{base_url}}"], "path": ["asesorias","1","toggle"] } } }
+      ]
+    }
+  ]
+}

@@ -4,6 +4,12 @@
 @theme {
   --color-primary: #3b82f6;
   --color-secondary: #8b5cf6;
+  --color-tech-blue: #3b82f6;
+  --color-tech-purple: #8b5cf6;
+  --color-tech-pink: #ec4899;
+  --animate-fade-in: fade-in 0.5s ease-in-out;
+  --animate-spin-slow: spin 3s linear infinite;
+  --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -14,4 +20,46 @@
 @keyframes wiggle {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(6deg); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@layer utilities {
+  .perspective-1000 { perspective: 1000px; }
+  .animate-fade-in { animation: var(--animate-fade-in); }
+  .animate-spin-slow { animation: var(--animate-spin-slow); }
+  .animate-pulse-glow { animation: var(--animate-pulse-glow); }
+  .text-gradient-tech {
+    background: linear-gradient(135deg, var(--color-tech-blue), var(--color-tech-purple), var(--color-tech-pink));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-blue-500/50;
+  }
+  
+  .card-dark {
+    @apply bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl border border-blue-500/30 p-6 shadow-lg;
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 transform hover:scale-105 hover:-translate-y-2;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 bg-slate-900 border border-blue-500/30 rounded-lg focus:border-blue-500 focus:outline-none transition;
+  }
 }

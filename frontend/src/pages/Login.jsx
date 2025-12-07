@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { LogIn, Mail, Lock, AlertCircle } from 'lucide-react';
@@ -11,6 +11,23 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [authMessage, setAuthMessage] = useState('');
+
+  useEffect(() => {
+    const raw = localStorage.getItem('authErrorMessage');
+    if (raw) {
+      const data = JSON.parse(raw);
+      setAuthMessage(data?.message || 'Tu sesión ha expirado');
+      localStorage.removeItem('authErrorMessage');
+    }
+
+    const handler = (e) => {
+      const msg = e?.detail?.message || 'Tu sesión ha expirado';
+      setAuthMessage(msg);
+    };
+    window.addEventListener('auth-error', handler);
+    return () => window.removeEventListener('auth-error', handler);
+  }, []);
 
   const handleLogin = async (e) => {
     if (e) e.preventDefault(); // 🔥 EVITA QUE SE ENVÍE COMO GET
@@ -50,13 +67,18 @@ export default function Login() {
 
         {/* Logo */}
         <div className="text-center">
-          <div className="mx-auto h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center mb-4  animate-bounce">
-            <LogIn className="h-8 w-8 text-white" />
+          <div className="mx-auto h-16 w-16 bg-blue-600 rounded-full flex items-center justify-center mb-4 animate-[float_3s_ease-in-out_infinite] shadow-lg">
+            <LogIn className="h-8 w-8 text-white animate-[wiggle_2.5s_ease-in-out_infinite]" />
           </div>
           <h2 className="text-3xl font-bold text-gray-900">Tecnología MJ</h2>
           <p className="mt-2 text-sm text-gray-600">
             Sistema de Gestión - Ventas, Asesorías y Servicios Tecnológicos
           </p>
+          {authMessage && (
+            <div className="mt-4 inline-block px-3 py-2 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg">
+              {authMessage}
+            </div>
+          )}
         </div>
 
         {/* FORMULARIO REAL */}

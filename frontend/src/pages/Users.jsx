@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useUsers } from '../hooks';
+import { useUsers, useSalesAdvisors } from '../hooks';
 import { UserForm } from '../components/forms';
 import { Users, Plus, Edit2, Trash2, Search, Check, X } from 'lucide-react';
 
 export default function UsersPage() {
   const { users, loading, fetchUsers, createUser, updateUser, deleteUser, toggleUser } = useUsers();
+  const { salesAdvisors, fetchSalesAdvisors } = useSalesAdvisors();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [showInactive, setShowInactive] = useState(false);
@@ -21,7 +22,8 @@ export default function UsersPage() {
 
   useEffect(() => {
     fetchUsers();
-  }, [fetchUsers]);
+    fetchSalesAdvisors();
+  }, [fetchUsers, fetchSalesAdvisors]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,6 +116,7 @@ export default function UsersPage() {
     }));
   };
 
+  const advisorEmails = new Set((salesAdvisors || []).map((a) => a.email).filter(Boolean));
   const filtered = users
     .filter((u) => showInactive || u.activo)
     .filter((u) =>
@@ -218,6 +221,7 @@ export default function UsersPage() {
                 <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">Email</th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">Teléfono</th>
                 <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">Rol</th>
+                <th className="px-6 py-3 text-left text-sm font-semibold text-gray-700">Asesor</th>
                 <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Estado</th>
                 <th className="px-6 py-3 text-center text-sm font-semibold text-gray-700">Acciones</th>
               </tr>
@@ -234,6 +238,13 @@ export default function UsersPage() {
                     <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getRolBadgeColor(user.rol)}`}>
                       {user.rol}
                     </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm">
+                    {user.rol === 'vendedor' || advisorEmails.has(user.email) ? (
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">Sí</span>
+                    ) : (
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800">No</span>
+                    )}
                   </td>
                   <td className="px-6 py-4 text-center">
                     {user.activo ? (

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuth } from '../../context/useAuth';
 import {
@@ -11,7 +11,8 @@ import {
   X,
   ChevronRight,
   MessageSquare,
-  Wrench
+  Wrench,
+  UserSquare
 } from 'lucide-react';
 
 export default function DashboardLayout() {
@@ -19,11 +20,21 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [authMessage, setAuthMessage] = useState(null);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  useEffect(() => {
+    const handler = (e) => {
+      const msg = e?.detail?.message || 'Tu sesión ha expirado';
+      setAuthMessage(msg);
+    };
+    window.addEventListener('auth-error', handler);
+    return () => window.removeEventListener('auth-error', handler);
+  }, [logout, navigate]);
 
   const menuItems = [
     {
@@ -50,6 +61,21 @@ export default function DashboardLayout() {
       path: '/dashboard/servicios',
       label: 'Servicios',
       icon: Wrench,
+    },
+    {
+      path: '/dashboard/clientes',
+      label: 'Clientes',
+      icon: UserSquare,
+    },
+    {
+      path: '/dashboard/asesores',
+      label: 'Asesores',
+      icon: Users,
+    },
+    {
+      path: '/dashboard/personal-servicio',
+      label: 'Personal Servicio',
+      icon: Users,
     },
     {
       path: '/dashboard/usuarios',
@@ -223,6 +249,17 @@ export default function DashboardLayout() {
         <main className="flex-1">
           <div className="py-6">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+              {authMessage && (
+                <div className="mb-4 p-3 bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg flex items-center justify-between">
+                  <span>{authMessage}</span>
+                  <button
+                    onClick={() => setAuthMessage(null)}
+                    className="ml-4 px-3 py-1 text-sm bg-yellow-100 hover:bg-yellow-200 rounded"
+                  >
+                    Entendido
+                  </button>
+                </div>
+              )}
               <Outlet />
             </div>
           </div>

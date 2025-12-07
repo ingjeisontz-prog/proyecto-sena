@@ -1,3 +1,9 @@
 export { useUsers } from './useUsers';
 export { useCategories } from './useCategories';
 export { useProducts } from './useProducts';
+export { useSales } from './useSales';
+export { useAdvisories } from './useAdvisories';
+export { useServices } from './useServices';
+export { useClients } from './useClients';
+export { useSalesAdvisors } from './useSalesAdvisors';
+export { useServiceStaff } from './useServiceStaff';

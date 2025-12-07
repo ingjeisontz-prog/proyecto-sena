@@ -26,21 +26,44 @@ const startServer = async () => {
       process.exit(1);
     }
 
-    // ============================================
-    // INICIAR SERVIDOR
-    // ============================================
-    app.listen(PORT, () => {
-      console.log('\n===========================================');
-      console.log('✅ SERVIDOR INICIADO EXITOSAMENTE');
-      console.log('===========================================');
-      console.log(`📍 Entorno:        ${config.server.env}`);
-      console.log(`🌐 Puerto:         ${PORT}`);
-      console.log(`🔗 URL Local:      http://localhost:${PORT}`);
-      console.log(`💚 Health Check:   http://localhost:${PORT}/api/health`);
-      console.log('===========================================');
-      console.log(`⏰ Servidor iniciado a las ${new Date().toLocaleString()}`);
-      console.log('👀 Esperando peticiones...\n');
+    const tryListen = (port) => new Promise((resolve, reject) => {
+      const server = app.listen(port, () => resolve({ server, port }));
+      server.on('error', reject);
     });
+
+    let chosenPort = Number(PORT) || 3000;
+    let serverInstance = null;
+    const maxAttempts = 10;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        const { server, port } = await tryListen(chosenPort);
+        serverInstance = server;
+        chosenPort = port;
+        break;
+      } catch (err) {
+        if (err && err.code === 'EADDRINUSE') {
+          console.warn(`\n⚠ Puerto ${chosenPort} en uso. Probando ${chosenPort + 1}...`);
+          chosenPort += 1;
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    if (!serverInstance) {
+      throw new Error(`No se pudo iniciar el servidor. Puertos ${Number(PORT)}-${Number(PORT) + maxAttempts - 1} ocupados.`);
+    }
+
+    console.log('\n===========================================');
+    console.log('✅ SERVIDOR INICIADO EXITOSAMENTE');
+    console.log('===========================================');
+    console.log(`📍 Entorno:        ${config.server.env}`);
+    console.log(`🌐 Puerto:         ${chosenPort}`);
+    console.log(`🔗 URL Local:      http://localhost:${chosenPort}`);
+    console.log(`💚 Health Check:   http://localhost:${chosenPort}/api/health`);
+    console.log('===========================================');
+    console.log(`⏰ Servidor iniciado a las ${new Date().toLocaleString()}`);
+    console.log('👀 Esperando peticiones...\n');
 
   } catch (error) {
     console.error('\n❌ Error fatal al iniciar el servidor:');
